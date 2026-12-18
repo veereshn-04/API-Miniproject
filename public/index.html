@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orders Mini App — Auth0 Lab</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary-bg: #eef2ff;
+      --secondary-text: #1e40af;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --radius: 12px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 32px auto;
+      padding: 0 20px 48px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.ok {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 780px) {
+      .grid-2 {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 650;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface-subtle);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    textarea:focus,
+    input:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .field {
+      flex: 1 1 180px;
+    }
+
+    .field-sm {
+      flex: 0 0 110px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary-bg);
+      color: var(--secondary-text);
+    }
+
+    .btn-secondary:hover {
+      background: #dbeafe;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 0 auto;
+      font-size: 0.84rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .meta-list {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      font-size: 0.84rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .meta-key {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .meta-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+
+    .banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+
+    .banner.show {
+      display: block;
+    }
+
+    .banner.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .banner.error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .banner.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-subtle);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+      font-size: 0.9rem;
+    }
+
+    pre {
+      margin: 12px 0 0;
+      padding: 14px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      overflow-x: auto;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Orders Mini App</h1>
+        <p>Auth0 JWT verification &bull; Express API &bull; Local JSON store</p>
+      </div>
+      <div id="tokenBadge" class="badge">No Token Loaded</div>
+    </div>
+
+    <div id="banner" class="banner"></div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>1. Access Token</span>
+          <button type="button" class="btn-ghost" onclick="clearToken()">Clear</button>
+        </div>
+        <label for="tokenInput">Bearer Access Token (paste from Postman or token endpoint)</label>
+        <textarea id="tokenInput" placeholder="eyJhbGciOiJSUzI1NiIs..." oninput="onTokenChange()"></textarea>
+
+        <div class="actions">
+          <button type="button" class="btn-secondary" onclick="loadOrders()">Load Orders</button>
+          <label class="checkbox-label">
+            <input type="checkbox" id="rememberToken" onchange="onTokenChange()" />
+            Keep in this tab
+          </label>
+        </div>
+
+        <div class="meta-list" id="tokenMeta">
+          <span class="meta-key">Subject (sub)</span>
+          <span class="meta-val" id="metaSub">—</span>
+          <span class="meta-key">Scopes</span>
+          <span class="meta-val" id="metaScope">—</span>
+          <span class="meta-key">Expires</span>
+          <span class="meta-val" id="metaExp">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. Create Order</span>
+        </div>
+        <form onsubmit="handleCreateOrder(event)">
+          <div class="row">
+            <div class="field">
+              <label for="itemName">Item Name (<code>write:orders</code>)</label>
+              <input id="itemName" type="text" placeholder="e.g. Mechanical Keyboard" required />
+            </div>
+            <div class="field-sm">
+              <label for="quantity">Qty</label>
+              <input id="quantity" type="number" value="1" min="1" required />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn-primary">Create Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top: 18px;">
+      <div class="card">
+        <div class="card-title">
+          <span>3. Orders</span>
+          <div>
+            <button type="button" class="btn-ghost" onclick="toggleRawJson()">Toggle Raw JSON</button>
+          </div>
+        </div>
+
+        <div id="tableView">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Owner</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody">
+              <tr>
+                <td colspan="5" class="empty">Paste an access token and click <strong>Load Orders</strong>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <pre id="rawJson" class="hidden">No API response yet.</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'orders_mini_app_token';
+    let lastPayload = null;
+
+    function showBanner(type, message) {
+      const el = document.getElementById('banner');
+      el.className = `banner show ${type}`;
+      el.textContent = message;
+    }
+
+    function hideBanner() {
+      const el = document.getElementById('banner');
+      el.className = 'banner';
+      el.textContent = '';
+    }
+
+    function decodeJwtPayload(token) {
+      try {
+        const parts = token.trim().split('.');
+        if (parts.length !== 3) return null;
+        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+        return JSON.parse(atob(padded));
+      } catch {
+        return null;
+      }
+    }
+
+    function onTokenChange() {
+      const token = document.getElementById('tokenInput').value.trim();
+      const remember = document.getElementById('rememberToken').checked;
+
+      if (remember && token) {
+        sessionStorage.setItem(STORAGE_KEY, token);
+      } else if (!remember) {
+        sessionStorage.removeItem(STORAGE_KEY);
+      }
+
+      const badge = document.getElementById('tokenBadge');
+      const subEl = document.getElementById('metaSub');
+      const scopeEl = document.getElementById('metaScope');
+      const expEl = document.getElementById('metaExp');
+
+      if (!token) {
+        badge.className = 'badge';
+        badge.textContent = 'No Token Loaded';
+        subEl.textContent = '—';
+        scopeEl.textContent = '—';
+        expEl.textContent = '—';
+        return;
+      }
+
+      const claims = decodeJwtPayload(token);
+      if (!claims) {
+        badge.className = 'badge warn';
+        badge.textContent = 'Token Loaded (Opaque / Unparsed)';
+        subEl.textContent = 'Opaque token';
+        scopeEl.textContent = 'Checked by server';
+        expEl.textContent = '—';
+        return;
+      }
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const isExpired = typeof claims.exp === 'number' && claims.exp <= nowSec;
+      const expDate = typeof claims.exp === 'number' ? new Date(claims.exp * 1000).toLocaleString() : '—';
+
+      subEl.textContent = claims.sub || '—';
+      scopeEl.textContent = claims.scope || '(none)';
+      expEl.textContent = isExpired ? `${expDate} (Expired)` : expDate;
+
+      if (isExpired) {
+        badge.className = 'badge warn';
+        badge.textContent = 'Token Expired';
+      } else {
+        badge.className = 'badge ok';
+        badge.textContent = 'Token Ready';
+      }
+    }
+
+    function clearToken() {
+      document.getElementById('tokenInput').value = '';
+      sessionStorage.removeItem(STORAGE_KEY);
+      onTokenChange();
+      hideBanner();
+    }
+
+    function authHeaders() {
+      const token = document.getElementById('tokenInput').value.trim();
+      return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      };
+    }
+
+    function renderOrdersTable(orders) {
+      const tbody = document.getElementById('ordersBody');
+      if (!Array.isArray(orders) || orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">No orders found yet. Create one above!</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = orders.map((order) => {
+        const created = order.created_at ? new Date(order.created_at).toLocaleString() : '—';
+        return `
+          <tr>
+            <td>#${escapeHtml(order.id)}</td>
+            <td><strong>${escapeHtml(order.item_name)}</strong></td>
+            <td>${escapeHtml(order.quantity)}</td>
+            <td><code>${escapeHtml(order.owner_sub)}</code></td>
+            <td>${escapeHtml(created)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateRawJson(data) {
+      lastPayload = data;
+      document.getElementById('rawJson').textContent = JSON.stringify(data, null, 2);
+    }
+
+    function toggleRawJson() {
+      document.getElementById('rawJson').classList.toggle('hidden');
+    }
+
+    async function loadOrders() {
+      const token = document.getElementById('tokenInput').value.trim();
+      if (!token) {
+        showBanner('warn', 'Please paste an access token first.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/orders', { headers: authHeaders() });
+        const data = await res.json();
+        updateRawJson(data);
+
+        if (!res.ok) {
+          renderOrdersTable([]);
+          showBanner('error', `${res.status}: ${data.error || 'Failed to load orders'}`);
+          return;
+        }
+
+        renderOrdersTable(data.orders || []);
+        hideBanner();
+      } catch (err) {
+        showBanner('error', `Network error: ${err.message}`);
+      }
+    }
+
+    async function handleCreateOrder(event) {
+      event.preventDefault();
+      const token = document.getElementById('tokenInput').value.trim();
+      if (!token) {
+        showBanner('warn', 'Please paste an access token before creating an order.');
+        return;
+      }
+
+      const itemInput = document.getElementById('itemName');
+      const qtyInput = document.getElementById('quantity');
+      const item_name = itemInput.value.trim();
+      const quantity = Number(qtyInput.value);
+
+      try {
+        const res = await fetch('/orders', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ item_name, quantity }),
+        });
+        const data = await res.json();
+        updateRawJson(data);
+
+        if (!res.ok) {
+          showBanner('error', `${res.status}: ${data.error || 'Could not create order'}`);
+          return;
+        }
+
+        itemInput.value = '';
+        qtyInput.value = '1';
+        showBanner('success', `Created order #${data.id} (${data.item_name} x ${data.quantity}).`);
+        await loadOrders();
+      } catch (err) {
+        showBanner('error', `Network error: ${err.message}`);
+      }
+    }
+
+    // Restore token if saved in this browser tab
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      document.getElementById('rememberToken').checked = true;
+      document.getElementById('tokenInput').value = saved;
+    }
+    onTokenChange();
+  </script>
+</body>
+</html>
